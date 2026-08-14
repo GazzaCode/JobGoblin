@@ -1,0 +1,230 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="monogram" aria-label="JobGoblin">JG</div>
+    <nav aria-label="Primary navigation">
+      <button aria-label="Applications" title="Applications" [class.active]="view()==='applications'" (click)="show('applications')">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5.8A2.8 2.8 0 0 1 10.8 3h2.4A2.8 2.8 0 0 1 16 5.8V7m3 0H5a2 2 0 0 0-2 2v8.5A2.5 2.5 0 0 0 5.5 20h13a2.5 2.5 0 0 0 2.5-2.5V9a2 2 0 0 0-2-2ZM3 12h18m-11 0v2h4v-2"/></svg><span class="nav-label">Applications</span><b>{{ currentApplications().length }}</b>
+      </button>
+      <button aria-label="Job Search" title="Job Search" [class.active]="view()==='search'" (click)="show('search')">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span class="nav-label">Job Search</span>
+      </button>
+      <button aria-label="Settings" title="Settings" [class.active]="view()==='settings'" (click)="show('settings')">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.95 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15 1.7 1.7 0 0 0 3.08 14H3v-4h.08A1.7 1.7 0 0 0 4.6 8.95a1.7 1.7 0 0 0-.34-1.88L4.2 7l2.83-2.83.06.06A1.7 1.7 0 0 0 8.97 4.6 1.7 1.7 0 0 0 10 3.08V3h4v.08a1.7 1.7 0 0 0 1.03 1.53 1.7 1.7 0 0 0 1.88-.34l.06-.06L19.8 7l-.06.06a1.7 1.7 0 0 0-.34 1.88A1.7 1.7 0 0 0 20.92 10H21v4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg><span class="nav-label">Settings</span>
+      </button>
+    </nav>
+  </aside>
+
+  <main>
+    @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+
+    @if (view() === 'applications') {
+      <header>
+        <div><p class="eyebrow">YOUR JOB SEARCH</p><h1>Applications</h1></div>
+        <button class="primary" (click)="openJobImport()">+ Smart Job Import</button>
+      </header>
+      <section class="metrics" aria-label="Application metrics">
+        <article><small>CURRENT</small><strong>{{ currentApplications().length }}</strong><span>In progress</span></article>
+        <article><small>APPLIED</small><strong>{{ appliedCount() }}</strong><span>Roles in progress</span></article>
+        <article><small>PAST</small><strong>{{ pastApplications().length }}</strong><span>Completed outcomes</span></article>
+        <article><small>AVERAGE MATCH</small><strong>{{ averageMatch() }}%</strong><span>Across active roles</span></article>
+      </section>
+      <div class="workspace">
+        <section class="list-panel">
+          <div class="application-tools">
+            <div class="application-view-tabs" role="tablist" aria-label="Application views">
+              <button role="tab" [attr.aria-selected]="applicationView()==='current'" [class.active]="applicationView()==='current'" (click)="setApplicationView('current')">Current <b>{{ currentApplications().length }}</b></button>
+              <button role="tab" [attr.aria-selected]="applicationView()==='history'" [class.active]="applicationView()==='history'" (click)="setApplicationView('history')">Past applications <b>{{ pastApplications().length }}</b></button>
+            </div>
+            <div class="searchbox"><span aria-hidden="true">Search</span><input aria-label="Search company or role" placeholder="Company or role" [ngModel]="applicationQuery()" (ngModelChange)="applicationQuery.set($event)"></div>
+          </div>
+          <div class="table-head"><span>ROLE</span><span>STATUS</span><span>MATCH</span></div>
+          @if (!applications().length) {
+            @if (applicationView() === 'current') {
+              <div class="empty state-card"><span class="state-icon" aria-hidden="true">+</span><strong>No current applications</strong><span>Save a suitable role from Job Search to begin, or check Past applications for completed outcomes.</span><button (click)="show('search')">Search jobs</button></div>
+            } @else {
+              <div class="empty state-card"><span class="state-icon" aria-hidden="true">&#10003;</span><strong>No past applications</strong><span>Applications marked Successful or Unsuccessful will be kept here.</span><button (click)="setApplicationView('current')">View current applications</button></div>
+            }
+          }
+          @for (job of applications(); track job.id) {
+            <button class="job-row" [class.selected]="selectedJob()?.id===job.id" (click)="selectJob(job)">
+              <i>{{ initials(job.company) }}</i>
+              <span><strong>{{ job.title }}</strong><small>{{ job.company }} - {{ job.location || 'Remote' }}</small></span>
+              <span class="job-state"><em>{{ job.status }}</em><small>{{ outcomeText(job.outcome) }}</small></span><b>{{ matchPercent(job) }}<small>MATCH</small></b>
+            </button>
+          }
+        </section>
+        @if (selectedJob(); as job) {
+          <aside class="detail">
+            <p>{{ job.company }}</p><h2>{{ job.title }}</h2>
+            <div class="sub">{{ job.location || 'Remote' }} - {{ job.category }} @if (job.salary_text) { - {{ job.salary_text }} }</div>
+            <div class="match"><strong>{{ job.latestAnalysis?.matchScore ?? matchPercent(job) }}%</strong><span>{{ job.latestAnalysis ? 'ANALYSED MATCH' : 'SEARCH MATCH' }}</span></div>
+            <label>Application status<select [ngModel]="statusSelection(job,job.status)" (ngModelChange)="updateStatus(job,statusFromSelection($event))"><option [value]="statusSelection(job,'saved')">Saved</option><option [value]="statusSelection(job,'applied')">Applied</option><option [value]="statusSelection(job,'dismissed')">Dismissed</option><option [value]="statusSelection(job,'new')">New</option></select></label>
+            <label>Application outcome<select [ngModel]="outcomeSelection(job,job.outcome)" (ngModelChange)="updateOutcome(job,outcomeFromSelection($event))"><option [value]="outcomeSelection(job,'none')">No outcome yet</option><option [value]="outcomeSelection(job,'successful')">Successful</option><option [value]="outcomeSelection(job,'unsuccessful')">Unsuccessful</option></select></label>
+            <h3>Why it matches</h3>
+            @for (reason of (job.latestAnalysis?.reasons ?? job.reasons).slice(0,5); track reason) { <div class="reason">&#10003; {{ reason }}</div> }
+            <section class="job-analysis">
+              <div class="analysis-heading"><div><small>JOB ANALYSIS</small><h3>Resume evidence review</h3></div><button class="secondary" [disabled]="analysingJobId()===job.id || !dashboard()?.masterResume" (click)="analyse(job)">{{ analysingJobId()===job.id ? 'Analysing...' : job.latestAnalysis ? 'Regenerate analysis' : 'Analyse job' }}</button></div>
+              @if (!dashboard()?.masterResume) { <p>Add your master resume in Settings before analysing this role.</p> }
+              @if (job.latestAnalysis; as analysis) {
+                <div class="analysis-summary"><strong>{{ analysis.matchScore }}%</strong><div><b>{{ recommendationText(analysis.recommendation) }}</b><p>{{ analysis.summary }}</p></div></div>
+                <div class="analysis-columns">
+                  <div><small>VERIFIED MATCHES</small>@for (skill of analysis.matchedSkills; track skill) { <span class="skill match-skill">&#10003; {{ skill }}</span> } @if (!analysis.matchedSkills.length) { <span class="muted">No explicit matches found.</span> }</div>
+                  <div><small>GAPS &amp; RISKS</small>@for (skill of analysis.missingSkills; track skill) { <span class="skill gap-skill">! {{ skill }}</span> } @for (risk of analysis.risks.slice(0,3); track risk) { <span class="skill gap-skill">! {{ risk }}</span> }</div>
+                </div>
+                <details class="analysis-history"><summary>{{ analysisHistory().length }} saved analysis result{{ analysisHistory().length === 1 ? '' : 's' }} · Latest {{ dateText(analysis.createdAt) }}</summary>@for (item of analysisHistory(); track item.id) { <div><b>{{ item.matchScore }}% · {{ recommendationText(item.recommendation) }}</b><span>{{ dateText(item.createdAt) }} · {{ item.provider }} / {{ item.model }} · {{ item.promptVersion }} · {{ item.schemaVersion }}</span></div> }</details>
+              } @else { <p>No analysis has been generated yet. Existing search ranking remains unchanged.</p> }
+            </section>
+            <section class="application-package">
+              <div class="package-heading"><div><small>APPLICATION PACKAGE</small>@if (dashboard()?.masterResume; as master) { <span>Using <a [href]="master.downloadUrl">{{ master.filename }}</a></span> } @else { <span>Add a master resume before tailoring.</span> }</div><button class="text-button" (click)="show('settings')">Manage</button></div>
+              @if (job.applicationDocuments.length) {
+                <div class="document-list">@for (document of job.applicationDocuments; track document.id) { <a class="document-link" [href]="document.downloadUrl" [attr.download]="document.filename" [attr.aria-label]="'Download ' + document.filename"><b>{{ documentType(document.kind) }}</b><span><strong>{{ documentLabel(document.kind) }}</strong><small>{{ document.filename }}</small></span><em>Download</em></a> }</div>
+                <button class="tailor secondary" [disabled]="tailoringJobId()===job.id" (click)="tailor(job)">{{ tailoringJobId()===job.id ? 'Updating...' : 'Regenerate package' }}</button>
+              } @else if (dashboard()?.masterResume) {
+                <button class="tailor primary" [disabled]="tailoringJobId()===job.id" (click)="tailor(job)">{{ tailoringJobId()===job.id ? 'Creating files...' : 'Tailor resume and cover letter' }}</button>
+              } @else { <button class="tailor primary" (click)="show('settings')">Set up master resume</button> }
+            </section>
+            <section class="browser-application">
+              <div class="browser-heading"><div><small>BROWSER APPLICATION</small><h3>Application assistant</h3></div>@if (!latestTask()) { <button class="primary" [disabled]="browserTaskBusy() || !job.latestAnalysis || !dashboard()?.masterResume || !job.advertUrl" (click)="startBrowserApplication(job)">{{ browserTaskBusy() ? 'Starting...' : 'Start browser application' }}</button> }</div>
+              @if (!job.latestAnalysis) { <p>Generate a job analysis before starting browser automation.</p> }
+              @if (latestTask(); as task) {
+                <div class="task-status" [class.review-ready]="task.status==='READY_FOR_REVIEW'" [class.task-paused]="task.status==='NEEDS_INPUT' || task.status==='PAUSED'"><strong>{{ taskStatusText(task.status) }}</strong><span>{{ task.currentStep || 'Waiting to start' }}</span></div>
+                <dl><div><dt>Started</dt><dd>{{ dateText(task.startedAt || task.createdAt) }}</dd></div><div><dt>Latest activity</dt><dd>{{ task.events.length ? task.events[task.events.length - 1].message : 'Task created' }}</dd></div>@if (task.pauseReason) { <div><dt>Pause reason</dt><dd>{{ taskStatusText(task.pauseReason) }}</dd></div> }</dl>
+                @if (task.status === 'READY_FOR_REVIEW') { <div class="review-notice"><b>Application ready</b><span>The isolated worker reached the final review screen and did not click Submit.</span></div> }
+                @if (task.answers.length) { <details class="task-answers" [open]="task.status==='READY_FOR_REVIEW'"><summary>{{ task.answers.length }} saved application answer{{ task.answers.length===1 ? '' : 's' }}</summary>@for (answer of task.answers; track answer.id) { <div><b>{{ answer.question }}</b><p>{{ answer.answer }}</p><span>{{ answer.source }} · {{ answer.confidence }} confidence @if (answer.requiresReview) { · Review required }</span></div> }</details> }
+                @if (task.pendingQuestion; as pending) { <div class="task-question"><small>ANSWER REQUIRED</small><b>{{ pending.question || 'Required application field' }}</b><span>{{ task.requiredAction?.explanation || pending.reason }}</span><textarea [(ngModel)]="taskAnswerText" rows="3" placeholder="Enter a verified answer"></textarea><button class="primary" [disabled]="browserTaskBusy() || !taskAnswerText.trim()" (click)="answerAndResume(task)">Save answer and resume</button></div> }
+                @else if (task.requiredAction; as action) { <div class="task-guidance"><small>WHAT YOU NEED TO DO</small><b>{{ action.title }}</b><span>{{ action.explanation }}</span>@if (action.canRetry) { <button class="secondary" [disabled]="browserTaskBusy()" (click)="resumeApplicationTask(task)">{{ action.retryLabel || 'Retry task' }}</button> }</div> }
+                <details class="task-events"><summary>{{ task.events.length }} task events</summary>@for (event of task.events; track event.id) { <div><b>{{ taskStatusText(event.type) }}</b><span>{{ event.message }} · {{ dateText(event.createdAt) }}</span></div> }</details>
+                <div class="task-actions">@if ((task.status==='PAUSED' && !task.requiredAction) || task.status==='FAILED' || task.status==='READY_FOR_REVIEW') { <button class="secondary" [disabled]="browserTaskBusy()" (click)="resumeApplicationTask(task)">Resume task</button> } @if (task.status!=='CANCELLED') { <button class="text-button danger" [disabled]="browserTaskBusy()" (click)="cancelApplicationTask(task)">Cancel task</button> }</div>
+              } @else { <p>The worker uses a separate JobGoblin Chromium profile and always stops before final submission.</p> }
+            </section>
+            @if (editingAdvertUrlJobId()===job.id) {
+              <form class="advert-url-form" (ngSubmit)="saveAdvertUrl(job)">
+                <label>Direct job advert URL<input name="advertUrl" type="url" required [(ngModel)]="advertUrlDraft" placeholder="https://advertiser.example/jobs/123" autocomplete="url"><small>Use the real public advert page, not search results or a JobGoblin/local address.</small></label>
+                @if (advertUrlMessage()) { <span class="advert-url-error" role="alert">{{ advertUrlMessage() }}</span> }
+                <footer><button class="secondary" type="button" [disabled]="savingAdvertUrlJobId()===job.id" (click)="cancelAdvertUrlEdit()">Cancel</button><button class="primary" type="submit" [disabled]="savingAdvertUrlJobId()===job.id">{{ savingAdvertUrlJobId()===job.id ? 'Saving...' : 'Save URL' }}</button></footer>
+              </form>
+            } @else if (job.advertUrl) {
+              <section class="advert-direct"><a class="job-description-link" [href]="job.advertUrl" target="_blank" rel="noopener">View role <span>Open &#8599;</span></a><button class="text-button" type="button" (click)="beginAdvertUrlEdit(job)">Edit URL</button>@if (advertUrlNotice()) { <small role="status">{{ advertUrlNotice() }}</small> }</section>
+            } @else {
+              <section class="advert-fallback"><div><strong>Original job advert unavailable</strong><span>This record does not contain a direct listing URL. JobGoblin will not open a search page as though it were the original advert.</span></div><div class="advert-actions"><button class="secondary" type="button" (click)="beginAdvertUrlEdit(job)">Add URL</button>@if (job.advertFallbackUrl) { <a [href]="job.advertFallbackUrl" target="_blank" rel="noopener">Search for this role instead &#8599;</a> }</div></section>
+            }
+            <section class="danger-zone"><div><strong>Delete application</strong><span>Permanently remove this record and all of its saved application data.</span></div><button class="danger-button" [disabled]="deletingJobId()===job.id" (click)="deleteJob(job)">{{ deletingJobId()===job.id ? 'Deleting...' : 'Delete permanently' }}</button></section>
+          </aside>
+        }
+      </div>
+    } @else if (view() === 'search') {
+      <header>
+        <div><p class="eyebrow">PERTH-FIRST · AUSTRALIA-WIDE · REMOTE</p><h1>Daily Job Shortlist</h1><p class="muted">{{ statusText() }}</p></div>
+        <button class="primary" [disabled]="refreshing()" (click)="refresh()">{{ refreshing() ? 'Searching...' : 'Search now' }}</button>
+      </header>
+
+      <section class="source-summary" aria-label="Job sources">
+        <div><small>CONNECTED SOURCES</small><strong>{{ dashboard()?.provider?.label }}</strong></div>
+        @for (source of dashboard()?.provider?.sources ?? []; track source.name) {
+          <a [href]="source.website" target="_blank" rel="noopener" [class.source-active]="source.status==='active'" [class.source-error]="source.status==='error'">
+            <span>{{ source.label }}</span><small>{{ source.status==='active' ? ((source.fetchedCount ?? 0) > 0 ? ((source.fetchedCount ?? 0) + ' checked') : 'Connected') : source.status==='setup-required' ? 'API setup available' : source.status==='error' ? 'Temporarily unavailable' : 'Not connected' }}</small>
+          </a>
+        }
+      </section>
+
+      <div class="search-tools">
+        <div class="searchbox"><span aria-hidden="true">Search</span><input aria-label="Search loaded jobs" placeholder="Title, company, location or source" [ngModel]="query()" (ngModelChange)="query.set($event)"></div>
+        <select aria-label="Opportunity scope" [ngModel]="opportunityFilter()" (ngModelChange)="changeOpportunityFilter($event)"><option value="shortlist">Today's shortlist</option><option value="all">All eligible roles</option><option value="perth">Perth / WA</option><option value="australia">Australia-wide</option><option value="remote">Remote accepting Australia</option><option value="contract">Contract</option><option value="freelance">Freelance</option></select>
+        <select aria-label="Filter jobs" [ngModel]="filter()" (ngModelChange)="filter.set($event)"><option value="all">All roles</option><option value="new">New</option><option value="saved">Saved</option><option value="applied">Applied</option><option value="dismissed">Dismissed</option></select>
+      </div>
+      <p class="result-count">Showing {{ searchedJobs().length }} of {{ pagination().total }} matching roles</p>
+      <section class="job-grid">
+        @if (loading()) { <div class="empty state-card loading-state" role="status"><span class="spinner" aria-hidden="true"></span><strong>Searching connected sources</strong><span>Gathering and ranking suitable roles.</span></div> }
+        @else if (!searchedJobs().length) { <div class="empty state-card"><span class="state-icon" aria-hidden="true">0</span><strong>No matching roles</strong><span>Try a broader scope or clear the current filters.</span></div> }
+        @for (job of searchedJobs(); track job.id) {
+          <article class="search-card" [class.discussed-card]="job.previouslyDiscussed">
+            <div class="card-top"><div class="job-badges">@if (job.dailyShortlist) { <span class="shortlist-badge">#{{ job.shortlistRank }} TODAY</span> }@if (job.previouslyDiscussed) { <span class="discussed-badge">PREVIOUSLY DISCUSSED</span> }<span [class.contract-badge]="job.categoryKey==='contract'">{{ job.category }}</span><span class="location-badge">{{ job.eligibilityLabel }}</span></div><b>{{ matchPercent(job) }}%</b></div>
+            <span class="source-label">{{ providerLabel(job.provider) }} @if (job.duplicateCount > 1) { · also on {{ job.duplicateCount - 1 }} other source{{ job.duplicateCount === 2 ? '' : 's' }} }</span>
+            <h2>{{ job.title }}</h2><p>{{ job.company }}</p>
+            <div class="meta">{{ job.location || 'Remote' }} @if (job.salary_text) { - {{ job.salary_text }} }</div>
+            <p class="job-summary">{{ summary(job) }}</p>
+            <ul>@for (reason of job.reasons.slice(0,3); track reason) { <li>{{ reason }}</li> }</ul>
+            @if (job.previouslyDiscussed) { <div class="discussed-advert-action">@if (job.advertUrl) { <a [href]="job.advertUrl" target="_blank" rel="noopener">View role &#8599;</a> } @else { <span>Original advert unavailable</span>@if (job.advertFallbackUrl) { <a [href]="job.advertFallbackUrl" target="_blank" rel="noopener">Search for role instead &#8599;</a> } }</div> }
+            <footer><select [ngModel]="job.status" (ngModelChange)="updateStatus(job,$event)"><option value="new">New</option><option value="saved">Save</option><option value="applied">Applied</option><option value="dismissed">Dismiss</option></select><button class="card-delete" [disabled]="deletingJobId()===job.id" (click)="deleteJob(job)">{{ deletingJobId()===job.id ? 'Deleting...' : 'Delete' }}</button>@if (!job.previouslyDiscussed) { @if (job.advertUrl) { <a [href]="job.advertUrl" target="_blank" rel="noopener">View role &#8599;</a> } @else if (job.advertFallbackUrl) { <a [href]="job.advertFallbackUrl" target="_blank" rel="noopener">Search listing &#8599;</a> } @else { <span class="advert-unavailable">Advert unavailable</span> } }</footer>
+          </article>
+        }
+      </section>
+      <div class="load-more-wrap">
+        @if (pagination().hasMore) { <button class="load-more" [disabled]="loadingMore()" (click)="loadJobs()">{{ loadingMore() ? 'Loading...' : 'Load more jobs' }}</button> }
+        @else if (!loading()) { <span>You have reached the end of the current matching results.</span> }
+      </div>
+    } @else {
+      <header><div><p class="eyebrow">SEARCH CONFIGURATION</p><h1>Settings</h1></div></header>
+      <section class="master-settings-card">
+        <div class="master-settings-icon">CV</div><div class="master-settings-copy"><small>APPLICATION DOCUMENTS</small><h2>Master resume</h2>@if (dashboard()?.masterResume; as master) { <p>Tailored documents use <a [href]="master.downloadUrl">{{ master.filename }}</a> as their source.</p> } @else { <p>Upload your complete resume once, then create a tailored package for each application.</p> }</div>
+        <button class="primary" type="button" (click)="masterResumeOpen.set(true)">{{ dashboard()?.masterResume ? 'Replace master resume' : 'Add master resume' }}</button>
+      </section>
+      <section class="application-profile-card">
+        <div><small>FORM AUTOMATION</small><h2>Application details</h2><p>Verified values used for deterministic browser form filling. Missing required values pause the task instead of being invented.</p></div>
+        <form (ngSubmit)="saveApplicationProfile()">
+          <div><label>First name<input name="profileFirstName" [(ngModel)]="applicationProfile.firstName"></label><label>Last name<input name="profileLastName" [(ngModel)]="applicationProfile.lastName"></label></div>
+          <div><label>Email<input name="profileEmail" type="email" [(ngModel)]="applicationProfile.email"></label><label>Phone<input name="profilePhone" [(ngModel)]="applicationProfile.phone"></label></div>
+          <div><label>City or suburb<input name="profileCity" [(ngModel)]="applicationProfile.city"></label><label>State<input name="profileState" [(ngModel)]="applicationProfile.state"></label><label>Postcode<input name="profilePostcode" [(ngModel)]="applicationProfile.postcode"></label></div>
+          <div><label>Country<input name="profileCountry" [(ngModel)]="applicationProfile.country"></label><label>Australian work rights<select name="profileWorkRights" [(ngModel)]="applicationProfile.workRights"><option value="">Not set</option><option value="Yes">Yes</option><option value="No">No</option></select></label></div>
+          <div><label>Notice period<select name="profileNotice" [(ngModel)]="applicationProfile.noticePeriod"><option value="">Not set</option><option>Immediately available</option><option>1 week</option><option>2 weeks</option><option>4 weeks</option><option>More than 4 weeks</option></select></label><label>Salary expectation<input name="profileSalary" [(ngModel)]="applicationProfile.salaryExpectation"></label><label>Employment status<select name="profileEmployment" [(ngModel)]="applicationProfile.employmentStatus"><option value="">Not set</option><option>Employed</option><option>Self-employed</option><option>Between roles</option><option>Student</option></select></label></div>
+          <div><label>LinkedIn URL<input name="profileLinkedin" type="url" [(ngModel)]="applicationProfile.linkedinUrl"></label><label>GitHub URL<input name="profileGithub" type="url" [(ngModel)]="applicationProfile.githubUrl"></label></div>
+          <label class="check"><input name="profileHybrid" type="checkbox" [(ngModel)]="applicationProfile.hybridAgreement">Comfortable with hybrid working arrangements</label>
+          <button class="primary" type="submit">Save application details</button>
+        </form>
+      </section>
+      <h2 class="settings-section-title">Search preferences</h2>
+      <form class="settings" (ngSubmit)="saveSettings()">
+        <label>Keywords<input name="keywords" [(ngModel)]="keywordsText"></label><label>Preferred locations<input name="locations" [(ngModel)]="locationsText"></label>
+        <label>Remote preference<select name="remote" [(ngModel)]="settings.remotePreference"><option value="prefer">Prefer remote</option><option value="only">Remote only</option><option value="neutral">No preference</option></select></label><label>Refresh every (minutes)<input name="refresh" type="number" min="360" max="1440" [(ngModel)]="settings.refreshIntervalMinutes"><small>Minimum 360 minutes respects the strictest connected public-feed guidance.</small></label>
+        <label>Daily shortlist size<input name="shortlistSize" type="number" min="5" max="30" [(ngModel)]="settings.dailyShortlistSize"><small>The highest-ranked new or saved roles shown each day.</small></label>
+        <fieldset class="preference-group job-field-group"><legend>Main job fields <small>Select every field you want included</small></legend><div class="choice-grid">@for (field of jobFields; track field.id) { <label class="choice-card"><input type="checkbox" [checked]="fieldSelected(field.id)" (change)="toggleField(field.id,$any($event.target).checked)"><span class="choice-indicator" aria-hidden="true"></span><span>{{ field.label }}</span></label> }</div></fieldset>
+        <fieldset class="preference-group"><legend>Ranking and role types <small>Control which roles are included and how they are ordered</small></legend><div class="preference-columns"><section aria-labelledby="ranking-title"><h3 id="ranking-title">Ranking</h3><label class="toggle-row"><input type="checkbox" name="favourLocations" [(ngModel)]="settings.favourLocations"><span><b>Favour my locations</b><small>Rank roles in preferred locations higher.</small></span></label><label class="toggle-row"><input type="checkbox" name="limitToEligibleLocations" [(ngModel)]="settings.limitToEligibleLocations"><span><b>Require location eligibility</b><small>Hide roles that explicitly exclude your locations.</small></span></label><label class="toggle-row"><input type="checkbox" name="strictRelevance" [(ngModel)]="settings.strictRelevance"><span><b>Use strict relevance</b><small>Stick to selected keywords and job fields.</small></span></label><label class="toggle-row"><input type="checkbox" name="preferContract" [(ngModel)]="settings.preferContract"><span><b>Prefer contract roles</b><small>Boost contract and high-day-rate opportunities.</small></span></label></section><section aria-labelledby="types-title"><h3 id="types-title">Role types</h3><label class="toggle-row"><input type="checkbox" name="includeContract" [(ngModel)]="settings.includeContract"><span><b>Contract jobs</b><small>Include fixed-term and day-rate roles.</small></span></label><label class="toggle-row"><input type="checkbox" name="includeFreelance" [(ngModel)]="settings.includeFreelance"><span><b>Freelance jobs</b><small>Include independent project work.</small></span></label></section></div></fieldset>
+        <div class="settings-actions"><button class="primary" type="submit">Save search preferences</button><span role="status">{{ saveMessage() }}</span></div>
+      </form>
+      <section class="provider-settings">
+        <h2>Job source coverage</h2><p>Only permitted APIs and feeds are connected. SEEK, LinkedIn and Indeed are not scraped; restricted sources remain visibly disconnected unless supported access becomes available.</p>
+        @for (source of dashboard()?.provider?.sources ?? []; track source.name) { <article><div><strong>{{ source.label }}</strong><span>{{ source.description }}</span>@if (source.coverage) { <small><b>Coverage:</b> {{ source.coverage }}</small> }@if (source.access) { <small><b>Access:</b> {{ source.access }}</small> }@if (source.error) { <small class="source-error-text">{{ source.error }}</small> }</div><a [href]="source.website" target="_blank" rel="noopener">{{ source.status==='active' ? 'Connected' : source.status==='setup-required' ? 'Setup instructions' : 'Access requirements' }}</a></article> }
+      </section>
+    }
+  </main>
+</div>
+
+@if (newApplicationOpen()) {
+  <div class="modal-backdrop" (click)="closeJobImport()">
+    <section class="resume-modal application-modal import-modal" role="dialog" aria-modal="true" aria-labelledby="application-title" (click)="$event.stopPropagation()">
+      <button class="modal-close" aria-label="Close" (click)="closeJobImport()">&times;</button><p class="eyebrow">SMART JOB IMPORT</p><h2 id="application-title">Import job</h2><p class="modal-copy">Import a permitted public advert, paste text from a restricted source, or enter the details yourself. Nothing is saved until you confirm.</p>
+      <nav class="import-steps" aria-label="Import method"><button type="button" [class.active]="importStep()==='url'" (click)="importStep.set('url')">URL</button><button type="button" [class.active]="importStep()==='assisted'" (click)="importStep.set('assisted')">Clipboard</button><button type="button" [class.active]="importStep()==='preview'" (click)="useManualImport()">Preview & edit</button></nav>
+      @if (importMessage()) { <p class="import-notice" role="status">{{ importMessage() }}</p> }
+      @if (importStep()==='url') {
+        <form class="application-form" (ngSubmit)="importFromUrl()"><label>Public job advert URL<input name="importUrl" type="url" required [(ngModel)]="importUrl" placeholder="https://company.example/jobs/123"><small>SEEK and LinkedIn switch to clipboard import without being fetched.</small></label><footer><button class="secondary" type="button" (click)="useManualImport()">Enter manually</button><button class="primary" type="submit" [disabled]="importingJob() || !importUrl.trim()">{{ importingJob() ? 'Importing...' : 'Import advert' }}</button></footer></form>
+      } @else if (importStep()==='assisted') {
+        <div class="assisted-copy"><strong>Copy the complete advert on the source site, then paste it here.</strong><span>JobGoblin only reads your clipboard after you press the button.</span></div>
+        <form class="application-form" (ngSubmit)="parseImportText()"><label>Job advert text<textarea name="importText" rows="13" [(ngModel)]="importText" placeholder="Paste the complete job advert here"></textarea></label><div class="clipboard-actions"><button class="secondary" type="button" (click)="pasteFromClipboard()">Paste from clipboard</button><button class="text-button" type="button" (click)="useManualImport()">Enter manually instead</button></div><footer><button class="secondary" type="button" (click)="importStep.set('url')">Back</button><button class="primary" type="submit" [disabled]="importingJob() || !importText.trim()">{{ importingJob() ? 'Parsing...' : 'Create preview' }}</button></footer></form>
+      } @else {
+        @if (importDuplicate(); as duplicate) { <aside class="duplicate-card"><div><strong>Probable duplicate found</strong><span>{{ duplicate.title }} at {{ duplicate.company }} (matched by {{ duplicate.match === 'url' ? 'URL' : 'company and title' }})</span></div><button class="secondary" type="button" (click)="openDuplicate()">Open existing</button></aside> }
+        @if (importDraft.warnings.length) { <ul class="import-warnings">@for (warning of importDraft.warnings; track warning) { <li>{{ warning }}</li> }</ul> }
+        <form class="application-form import-preview" (ngSubmit)="confirmJobImport()">
+          <div><label [class.uncertain]="uncertain('title')">Job title *<input name="importTitle" required [(ngModel)]="importDraft.title"></label><label [class.uncertain]="uncertain('company')">Company *<input name="importCompany" required [(ngModel)]="importDraft.company"></label></div>
+          <div><label [class.uncertain]="uncertain('location')">Location<input name="importLocation" [(ngModel)]="importDraft.location"></label><label [class.uncertain]="uncertain('salaryText')">Salary text<input name="importSalary" [(ngModel)]="importDraft.salaryText"></label></div>
+          <div><label [class.uncertain]="uncertain('employmentType')">Employment type<input name="importType" [(ngModel)]="importDraft.employmentType"></label><label [class.uncertain]="uncertain('closingDate')">Closing date<input name="importClosing" [(ngModel)]="importDraft.closingDate"></label></div>
+          <label>Original URL<input name="importOriginalUrl" type="url" [(ngModel)]="importDraft.url"></label>
+          <label [class.uncertain]="uncertain('description')">Complete job description *<textarea name="importDescription" required rows="14" [(ngModel)]="importDraft.description"></textarea></label>
+          <div><label>Detected source<input name="importSource" [(ngModel)]="importDraft.source"></label><label>Extraction method<select name="importMethod" [(ngModel)]="importDraft.extractionMethod"><option value="json-ld">JSON-LD</option><option value="open-graph">Open Graph</option><option value="visible-content">Visible page content</option><option value="clipboard">Clipboard</option><option value="manual">Manual</option><option value="ai">Validated AI fallback</option></select></label></div>
+          <footer><button class="secondary" type="button" (click)="importStep.set('assisted')">Use clipboard</button><button class="primary" type="submit" [disabled]="creatingApplication() || !!importDuplicate() || !importDraft.title.trim() || !importDraft.company.trim() || !importDraft.description.trim()">{{ creatingApplication() ? 'Saving...' : 'Confirm and save' }}</button></footer>
+        </form>
+      }
+    </section>
+  </div>
+}
+
+@if (masterResumeOpen()) {
+  <div class="modal-backdrop" (click)="masterResumeOpen.set(false)">
+    <section class="resume-modal" role="dialog" aria-modal="true" aria-labelledby="master-title" (click)="$event.stopPropagation()">
+      <button class="modal-close" aria-label="Close" (click)="masterResumeOpen.set(false)">&times;</button><p class="eyebrow">REUSABLE SOURCE</p><h2 id="master-title">Master resume</h2><p class="modal-copy">Add your full career history once. Job Radar uses only this information when creating a job-specific package.</p>
+      @if (dashboard()?.masterResume; as master) { <div class="current-master"><span>Current master resume</span><a [href]="master.downloadUrl">{{ master.filename }}</a></div> }
+      <div class="mode-tabs"><button [class.active]="masterMode()==='upload'" (click)="masterMode.set('upload')">Upload resume</button><button [class.active]="masterMode()==='create'" (click)="masterMode.set('create')">Create master resume</button></div>
+      @if (masterMode()==='upload') { <label class="file-drop">Choose a DOCX, PDF, TXT, MD or RTF file<input type="file" accept=".docx,.pdf,.txt,.md,.rtf" (change)="chooseMasterFile($event)"><strong>{{ masterUpload?.filename || 'Select resume file' }}</strong></label> } @else { <label class="resume-name">Resume name<input [(ngModel)]="masterName" placeholder="Master resume"></label><label class="resume-content">Paste your complete resume<textarea [(ngModel)]="masterContent" rows="15" placeholder="Your complete career history"></textarea></label> }
+      <footer><button class="secondary" (click)="masterResumeOpen.set(false)">Cancel</button><button class="primary" [disabled]="masterSaving()" (click)="saveMasterResume()">{{ masterSaving() ? 'Saving...' : 'Save master resume' }}</button></footer>
+    </section>
+  </div>
+}

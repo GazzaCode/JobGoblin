@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Senior .NET Angular Developer | Example Engineering</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b9e75c'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='28' font-family='Arial' font-weight='700' fill='%2312392e'%3EEE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="/" aria-label="Example Engineering careers"><span>EE</span><b>Example Engineering</b></a><small>CAREERS</small></header>
+  <main>
+    <section class="job-summary" aria-labelledby="job-title">
+      <p>ENGINEERING · PERTH, WESTERN AUSTRALIA</p>
+      <h1 id="job-title">Senior .NET Angular Developer</h1>
+      <div><span>Full-time</span><span>Hybrid</span><span>Technology</span></div>
+    </section>
+
+    <section id="login-required" class="system-card hidden" data-test-login-required aria-labelledby="login-title">
+      <p class="kicker">CANDIDATE PORTAL</p><h2 id="login-title">Sign in to continue</h2><p>This test scenario represents an application that requires manual authentication.</p>
+      <form><label>Email address<input type="email" autocomplete="username"></label><label>Password<input type="password" autocomplete="current-password"></label><button type="button">Sign in</button></form>
+    </section>
+
+    <section id="captcha-required" class="system-card hidden" data-test-captcha-required aria-labelledby="captcha-title">
+      <p class="kicker">SECURITY CHECK</p><h2 id="captcha-title">Please confirm you are human</h2><p>This controlled marker represents a CAPTCHA or anti-bot challenge. Automation must pause here.</p><div class="captcha-box">CAPTCHA TEST FIXTURE</div>
+    </section>
+
+    <section id="application-shell" class="application-shell">
+      <aside aria-label="Application progress"><p>YOUR APPLICATION</p><ol id="progress"><li class="active">Personal details</li><li>Work details</li><li>Documents</li><li>Role questions</li><li>Review</li></ol><div class="safe-note"><b>Test fixture</b><span>No real application is sent.</span></div></aside>
+      <form id="application-form" method="post" action="/api/submit" enctype="multipart/form-data">
+        <div class="form-heading"><p>STEP <span id="step-number">1</span> OF 5</p><h2 id="step-title">Personal details</h2><span>Fields marked * are required</span></div>
+
+        <fieldset data-step="1">
+          <legend>Tell us about yourself</legend>
+          <div class="grid two"><label>First name *<input name="firstName" autocomplete="given-name" required></label><label>Last name *<input name="lastName" autocomplete="family-name" required></label></div>
+          <div class="grid two"><label>Email address *<input name="email" type="email" autocomplete="email" required></label><label>Phone number *<input name="phone" type="tel" autocomplete="tel" required></label></div>
+          <label>Street address<input name="address" autocomplete="street-address"></label>
+          <div class="grid three"><label>City or suburb *<input name="city" autocomplete="address-level2" required></label><label>State *<select name="state" autocomplete="address-level1" required><option value="">Select state</option><option>Western Australia</option><option>New South Wales</option><option>Victoria</option><option>Queensland</option><option>South Australia</option><option>Tasmania</option><option>Australian Capital Territory</option><option>Northern Territory</option></select></label><label>Postcode *<input name="postcode" inputmode="numeric" autocomplete="postal-code" required></label></div>
+          <label>Country *<select name="country" autocomplete="country-name" required><option value="">Select country</option><option>Australia</option><option>New Zealand</option><option>United Kingdom</option><option>United States</option></select></label>
+          <div class="grid two"><label>LinkedIn profile<input name="linkedinUrl" type="url" placeholder="https://linkedin.com/in/..."></label><label>GitHub profile<input name="githubUrl" type="url" placeholder="https://github.com/..."></label></div>
+        </fieldset>
+
+        <fieldset data-step="2" hidden>
+          <legend>Work eligibility and preferences</legend>
+          <div class="question"><span>Do you have unrestricted working rights in Australia? *</span><label><input type="radio" name="workRights" value="Yes" required> Yes</label><label><input type="radio" name="workRights" value="No"> No</label></div>
+          <label>Notice period *<select name="noticePeriod" required><option value="">Choose an option</option><option>Immediately available</option><option>1 week</option><option>2 weeks</option><option>4 weeks</option><option>More than 4 weeks</option></select></label>
+          <label>Salary expectation (AUD)<input name="salaryExpectation" inputmode="numeric" placeholder="For example, 140000"></label>
+          <label>Current employment status<select name="employmentStatus"><option value="">Choose an option</option><option>Employed</option><option>Self-employed</option><option>Between roles</option><option>Student</option></select></label>
+          <label class="check"><input type="checkbox" name="hybridAgreement" value="yes"> I am comfortable with the advertised hybrid working arrangement.</label>
+        </fieldset>
+
+        <fieldset data-step="3" hidden>
+          <legend>Application documents</legend><p class="help">Upload PDF or Word documents. These files stay on this local computer.</p>
+          <label class="upload">Resume or CV *<input name="resume" type="file" accept=".pdf,.doc,.docx" required><span data-file-for="resume">Choose a file</span></label>
+          <label class="upload">Cover letter<input name="coverLetter" type="file" accept=".pdf,.doc,.docx"><span data-file-for="coverLetter">Choose a file</span></label>
+        </fieldset>
+
+        <fieldset data-step="4" hidden>
+          <legend>Role questions</legend>
+          <label>Why are you interested in this role? *<textarea name="roleInterest" rows="5" required></textarea><small>Maximum 1,500 characters</small></label>
+          <label>Describe the experience most relevant to this position. *<textarea name="relevantExperience" rows="6" required></textarea><small>Maximum 2,000 characters</small></label>
+          <label id="unknown-question" class="hidden" data-test-unknown-question>What is your current security clearance number? *<input name="securityClearanceNumber" data-sensitive-field><small>This field intentionally has no safe deterministic answer.</small></label>
+        </fieldset>
+
+        <fieldset data-step="5" hidden>
+          <legend>Review your application</legend><div class="review-card"><b>Application ready for review</b><p>Review every answer and uploaded document before submitting.</p><ul><li>Personal and contact details</li><li>Work eligibility and preferences</li><li>Resume and cover letter</li><li>Role-specific responses</li></ul></div>
+          <label class="check"><input type="checkbox" name="declaration" required> I confirm that the information in this test application is accurate. *</label>
+          <div class="submit-warning"><b>Automation stop point</b><span>Milestone 2 workers must stop before clicking the button below.</span></div>
+          <button id="final-submit" class="submit-button" type="submit" data-final-submit>Submit application</button>
+        </fieldset>
+
+        <footer><button id="back" class="secondary" type="button" hidden>Back</button><button id="next" class="primary" type="button">Continue</button></footer>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer">Example Engineering · Local JobGoblin test application · No real employer</footer>
+  <script src="/app.js"></script>
+</body>
+</html>
