@@ -20,7 +20,9 @@ async function resolvePublicUrl(input, lookup) {
   try { url = input instanceof URL ? input : new URL(String(input)); } catch { throw new ImportFetchError('Enter a valid public job advert URL.', 'INVALID_URL', 400); }
   if (!['http:', 'https:'].includes(url.protocol)) throw new ImportFetchError('Only HTTP and HTTPS URLs are accepted.', 'INVALID_PROTOCOL', 400);
   if (url.username || url.password) throw new ImportFetchError('URLs containing credentials are not accepted.', 'URL_CREDENTIALS', 400);
-  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  // Node preserves brackets around IPv6 URL hostnames on some platforms.
+  // Normalise them before applying the literal-address safety policy.
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
   if (host === 'localhost' || host.endsWith('.localhost') || (net.isIP(host) && isPrivateAddress(host))) throw new ImportFetchError('Local and private-network job URLs are not allowed.', 'PRIVATE_DESTINATION', 400);
   let records;
   try { records = await lookup(host, { all: true, verbatim: true }); } catch { throw new ImportFetchError('The job advert hostname could not be resolved.', 'DNS_FAILED'); }
